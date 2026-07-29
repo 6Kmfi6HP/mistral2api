@@ -1,0 +1,90 @@
+========== POST /api/chat (entry 1) ==========
+
+URL: https://chat.mistral.ai/api/chat
+
+METHOD: POST
+
+
+--- REQUEST HEADERS ---
+Referer: https://chat.mistral.ai/chat
+User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36
+baggage: sentry-environment=production,sentry-release=le-chat-web%402026.7.28-main-32769-b4cb27e,sentry-public_key=f45309fe00350c22253424f36dd157d8,sentry-trace_id=05f7a81493d45ebc647c0be4cf031471,sentry-org_id=4507101628137472,sentry-sample_rand=0.22453450761272264
+content-type: application/json
+sec-ch-ua: "Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"
+sec-ch-ua-mobile: ?0
+sec-ch-ua-platform: "macOS"
+sentry-trace: 05f7a81493d45ebc647c0be4cf031471-8c1e5f791b16c367
+
+--- COOKIES (from request) ---
+
+--- REQUEST POST DATA ---
+mimeType: application/json
+body (pretty):
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Hello, what is 2+2? Reply briefly."
+    }
+  ],
+  "transcriptionsMetadata": [],
+  "incognito": false,
+  "files": [],
+  "features": [
+    "beta-code-interpreter",
+    "beta-imagegen",
+    "beta-trampoline",
+    "beta-websearch"
+  ],
+  "integrations": [],
+  "libraries": [],
+  "mode": "create",
+  "productType": "chat",
+  "boostMode": false,
+  "clientPromptData": {
+    "currentDate": "2026-07-29",
+    "userTimezone": "T+07:00 (Asia/Bangkok)"
+  },
+  "disabledFeatures": [
+    "memory-inference"
+  ],
+  "stableAnonymousIdentifier": "12oupvy",
+  "supportedTaskCallbacks": [
+    "ask_user_question",
+    "ask_user_confirmation",
+    "enable_connector",
+    "ask_retry_or_continue_rate_limit",
+    "collect_workflow_input",
+    "delegate_workflow_execution"
+  ]
+}
+
+--- RESPONSE STATUS ---
+200 
+
+--- RESPONSE HEADERS ---
+access-control-allow-credentials: true
+alt-svc: h3=":443"; ma=86400
+cache-control: no-cache
+cf-cache-status: DYNAMIC
+cf-ray: a22c0a0eef9cf5b9-AMS
+content-encoding: zstd
+content-security-policy: default-src 'self'; script-src 'report-sample' 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net https://js.intercomcdn.com https://js.stripe.com https://static.cloudflareinsights.com https://widget.intercom.io https://*.mistral.ai https://cdn.merge.dev; style-src 'report-sample' 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://*.mistral.ai https://fonts.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' https://o4507101628137472.ingest.de.sentry.io https://o4507101628137472.ingest.de.sentry.io https://www.google.com https://*.gstatic.com https://api-iam.eu.intercom.io https://nexus-europe-websocket.intercom.io https://widget.intercom.io https://js.intercomcdn.com wss://nexus-europe-websocket.intercom.io wss://primary-realtime-eu.intercom-messenger.com https://internet-up-realtime.intercom-messenger.com https://api.stripe.com https://js.stripe.com https://static.cloudflareinsights.com https://cdn.jsdelivr.net https://maiextintegrationsprod.blob.core.windows.net https://mistralaiblackforestprod.blob.core.windows.net https://mistralaichatupprodswe.blob.core.windows.net https://mistralaifilesapiprodswe.blob.core.windows.net https://static-assets.mistral.ai https://static-assets.mistralai.com https://*.mistral.ai wss://*.mistral.ai https://fonts.googleapis.com https://fonts.gstatic.com https://api-eu.merge.dev; font-src 'self' https://fonts.intercomcdn.com https://fonts.gstatic.com data:; frame-ancestors 'none'; frame-src 'self' https://js.stripe.com https://canvas.mistralusercontent.com https://*.web-sandbox.mistralusercontent.com https://trytako.com; img-src 'self' blob: data: https://www.google.com https://*.gstatic.com https://maiextintegrationsprod.blob.core.windows.net https://mistralaiblackforestprod.blob.core.windows.net https://mistralaichatupprodswe.blob.core.windows.net https://mistralaifilesapiprodswe.blob.core.windows.net https://static-assets.mistral.ai https://static-assets.mistralai.com https://*.mistral.ai https://mistral.ai https://static.intercomassets.eu https://js.intercomcdn.com https://downloads.intercomcdn.eu; manifest-src 'self'; media-src 'self' data:; worker-src 'self' blob:; report-uri /api/csp-report; upgrade-insecure-requests
+content-security-policy-report-only: default-src 'self'; script-src 'report-sample' 'self' 'nonce-GyHqN4M0AZGjgXywb1BrRw==' 'strict-dynamic' 'unsafe-eval' blob: https://cdn.jsdelivr.net https://js.intercomcdn.com https://js.stripe.com https://static.cloudflareinsights.com https://widget.intercom.io https://*.mistral.ai https://cdn.merge.dev; style-src 'report-sample' 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://*.mistral.ai https://fonts.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' https://o4507101628137472.ingest.de.sentry.io https://o4507101628137472.ingest.de.sentry.io https://www.google.com https://*.gstatic.com https://api-iam.eu.intercom.io https://nexus-europe-websocket.intercom.io https://widget.intercom.io https://js.intercomcdn.com https://static.intercomassets.eu wss://nexus-europe-websocket.intercom.io wss://primary-realtime-eu.intercom-messenger.com https://internet-up-realtime.intercom-messenger.com https://api.stripe.com https://js.stripe.com https://static.cloudflareinsights.com https://cdn.jsdelivr.net https://maiextintegrationsprod.blob.core.windows.net https://mistralaiblackforestprod.blob.core.windows.net https://mistralaichatupprodswe.blob.core.windows.net https://mistralaifilesapiprodswe.blob.core.windows.net https://static-assets.mistral.ai https://static-assets.mistralai.com https://*.mistral.ai wss://*.mistral.ai https://fonts.googleapis.com https://fonts.gstatic.com https://api-eu.merge.dev; font-src 'self' https://fonts.intercomcdn.com https://fonts.gstatic.com data:; frame-ancestors 'none'; frame-src 'self' https://js.stripe.com https://canvas.mistralusercontent.com https://*.web-sandbox.mistralusercontent.com https://trytako.com; img-src 'self' blob: data: https://www.google.com https://*.gstatic.com https://maiextintegrationsprod.blob.core.windows.net https://mistralaiblackforestprod.blob.core.windows.net https://mistralaichatupprodswe.blob.core.windows.net https://mistralaifilesapiprodswe.blob.core.windows.net https://static-assets.mistral.ai https://static-assets.mistralai.com https://*.mistral.ai https://mistral.ai https://static.intercomassets.eu https://js.intercomcdn.com https://downloads.intercomcdn.eu; manifest-src 'self'; media-src 'self' data: https://static-assets.mistral.ai; worker-src 'self' blob:; report-uri /api/csp-report-candidate
+content-type: text/event-stream
+date: Wed, 29 Jul 2026 12:13:44 GMT
+mistral-correlation-id: 019fadcb-8556-79f8-9f1b-64d8f1a4dd60
+referrer-policy: origin-when-cross-origin
+server: cloudflare
+strict-transport-security: max-age=15552000; includeSubDomains; preload
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Origin
+x-content-type-options: nosniff
+x-envoy-upstream-service-time: 50
+x-frame-options: DENY
+x-kong-proxy-latency: 4
+x-kong-request-id: 019fadcb-8556-79f8-9f1b-64d8f1a4dd60
+x-kong-upstream-latency: 51
+
+--- RESPONSE BODY ---
+mimeType: text/event-stream, size: 4892
+(empty)

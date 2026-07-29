@@ -1,0 +1,30 @@
+# Go 构建产物
+server/server
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go 工作区/缓存
+vendor/
+.go-work/
+
+# 运行时凭证与状态（仅保留 .example）
+server/mistral.yml
+auths/
+server/auths/
+!server/mistral.yml.example
+
+# 日志
+*.log
+server/auths/logs/
+
+# 临时/本地
+.DS_Store
+.idea/
+.vscode/
+*.bak
+*.tmp

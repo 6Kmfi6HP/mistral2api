@@ -1,0 +1,31 @@
+# CLIProxyAPI SDK 主服务配置（8317）。
+# 自定义 Mistral 链路配置见同目录 mistral.yml（匿名 ID / cf_clearance / 旁路地址）。
+#
+# 架构：SDK 主服务 8317 通过内置 openai-compatibility 机制，把 openai 请求转发给
+# 同进程的旁路适配器 8318（base-url 指向它）；旁路适配器再做 OpenAI<->Mistral 协议翻译。
+# openai-compat 是内置 provider，不受 file watcher 顶替，凭证与模型列表均由此段合成。
+
+# 绑定地址；留空绑定所有网卡，"127.0.0.1" 仅本机。
+host: ""
+
+# 监听端口（SDK 主服务，默认 8317）。
+port: 8317
+
+# 认证目录（Le Chat 匿名无 token，openai-compat 凭证来自下方 config 段；
+# 仍需一个可写目录供 SDK 启动 ensure，留空则用默认）。
+auth-dir: "./auths"
+
+# OpenAI 兼容提供方：把 "mistral-lechat" 模型路由到旁路适配器。
+# SDK 的 OpenAICompatExecutor 会向 base-url + "/chat/completions" 发请求，
+# 故 base-url 末尾用 /v1 以拼出 /v1/chat/completions。
+openai-compatibility:
+  - name: "mistral-lechat"
+    base-url: "http://127.0.0.1:8318/v1"
+    # 客户端访问 8317 需带 Authorization: Bearer <此值>；旁路服务不校验，任意非空即可。
+    api-key-entries:
+      - api-key: "lechat-anon"
+    models:
+      - name: "mistral-lechat"      # 真实模型名（发给上游 base-url）
+        alias: "mistral-lechat"      # 客户端可见模型别名
+        display-name: "Mistral Le Chat"
+        force-mapping: true          # 把上游响应里的 model 字段重写回 alias
