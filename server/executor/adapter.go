@@ -85,10 +85,14 @@ func (a *Adapter) ChatStream(ctx context.Context, openAIBody []byte, params Chat
 	scanner.Buffer(nil, 16<<20)
 
 	var param any
+	emitted := 0
 	for scanner.Scan() {
 		line := scanner.Bytes()
 		if len(bytes.TrimSpace(line)) == 0 {
 			continue
+		}
+		if eventErr := mistralEventError(line); eventErr != nil {
+			return eventErr
 		}
 		chunks := sdktr.TranslateStream(ctx, translatorFMistral(), sdktr.FormatOpenAI,
 			model, openAIBody, mistralBody, line, &param)
@@ -102,10 +106,14 @@ func (a *Adapter) ChatStream(ctx context.Context, openAIBody []byte, params Chat
 			default:
 			}
 			sink(c)
+			emitted++
 		}
 	}
 	if errScan := scanner.Err(); errScan != nil {
 		return errScan
+	}
+	if emitted == 0 {
+		return mistralErr(http.StatusBadGateway, []byte("upstream SSE closed before any translatable response"))
 	}
 	return nil
 }
@@ -137,9 +145,15 @@ func (a *Adapter) ChatNonStream(ctx context.Context, openAIBody []byte, params C
 	if err != nil {
 		return nil, err
 	}
+	if eventErr := mistralBodyError(fullBody); eventErr != nil {
+		return nil, eventErr
+	}
 	var param any
 	out := sdktr.TranslateNonStream(ctx, translatorFMistral(), sdktr.FormatOpenAI,
 		model, openAIBody, mistralBody, fullBody, &param)
+	if !openAIResponseHasContent(out) {
+		return nil, mistralErr(http.StatusBadGateway, []byte("upstream SSE contained no translatable response"))
+	}
 	return out, nil
 }
 

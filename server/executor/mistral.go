@@ -12,6 +12,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -102,9 +103,15 @@ func (e *MistralExecutor) Execute(ctx context.Context, a *auth.Auth, req clipexe
 	if err != nil {
 		return clipexec.Response{}, fmt.Errorf("mistral executor: read upstream: %w", err)
 	}
+	if eventErr := mistralBodyError(fullBody); eventErr != nil {
+		return clipexec.Response{}, eventErr
+	}
 	var param any
 	out := sdktr.TranslateNonStream(ctx, translatorFMistral(), clipexec.ResponseFormatOrSource(opts),
 		req.Model, opts.OriginalRequest, req.Payload, fullBody, &param)
+	if !openAIResponseHasContent(out) {
+		return clipexec.Response{}, mistralErr(http.StatusBadGateway, []byte("upstream SSE contained no translatable response"))
+	}
 	return clipexec.Response{Payload: out, Headers: resp.Header.Clone()}, nil
 }
 
@@ -134,10 +141,18 @@ func (e *MistralExecutor) ExecuteStream(ctx context.Context, a *auth.Auth, req c
 		scanner.Buffer(nil, 16<<20)
 
 		var param any
+		emitted := 0
 		for scanner.Scan() {
 			line := scanner.Bytes()
 			if len(bytes.TrimSpace(line)) == 0 {
 				continue
+			}
+			if eventErr := mistralEventError(line); eventErr != nil {
+				select {
+				case out <- clipexec.StreamChunk{Err: eventErr}:
+				case <-ctx.Done():
+				}
+				return
 			}
 			chunks := sdktr.TranslateStream(ctx, translatorFMistral(), clipexec.ResponseFormatOrSource(opts),
 				req.Model, opts.OriginalRequest, req.Payload, line, &param)
@@ -147,6 +162,7 @@ func (e *MistralExecutor) ExecuteStream(ctx context.Context, a *auth.Auth, req c
 				}
 				select {
 				case out <- clipexec.StreamChunk{Payload: chunks[i]}:
+					emitted++
 				case <-ctx.Done():
 					return
 				}
@@ -155,6 +171,11 @@ func (e *MistralExecutor) ExecuteStream(ctx context.Context, a *auth.Auth, req c
 		if errScan := scanner.Err(); errScan != nil {
 			select {
 			case out <- clipexec.StreamChunk{Err: errScan}:
+			case <-ctx.Done():
+			}
+		} else if emitted == 0 {
+			select {
+			case out <- clipexec.StreamChunk{Err: mistralErr(http.StatusBadGateway, []byte("upstream SSE closed before any translatable response"))}:
 			case <-ctx.Done():
 			}
 		}
@@ -264,6 +285,86 @@ func syncSuccess(code int) bool { return code >= 200 && code < 300 }
 func readErrBody(resp *http.Response) []byte {
 	b, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 	return b
+}
+
+// mistralEventError extracts application errors carried inside an HTTP 200 SSE
+// response. Le Chat reports quota and validation failures this way instead of
+// using the HTTP response status.
+func mistralEventError(line []byte) *mistralError {
+	s := bytes.TrimSpace(line)
+	if len(s) == 0 {
+		return nil
+	}
+	if i := bytes.IndexByte(s, ':'); i >= 0 {
+		s = bytes.TrimSpace(s[i+1:])
+	}
+	if len(s) == 0 || bytes.Equal(s, []byte("null")) {
+		return nil
+	}
+
+	type eventError struct {
+		Message  string `json:"message"`
+		Category string `json:"category"`
+		HTTPCode int    `json:"httpCode"`
+	}
+	var envelope struct {
+		JSON  eventError `json:"json"`
+		Error eventError `json:"error"`
+		eventError
+	}
+	if err := json.Unmarshal(s, &envelope); err != nil {
+		return nil
+	}
+	candidate := envelope.eventError
+	if candidate.HTTPCode == 0 && candidate.Message == "" {
+		candidate = envelope.JSON
+	}
+	if candidate.HTTPCode == 0 && candidate.Message == "" {
+		candidate = envelope.Error
+	}
+	if candidate.HTTPCode == 0 && candidate.Message == "" {
+		return nil
+	}
+	code := candidate.HTTPCode
+	if code < 400 || code > 599 {
+		code = http.StatusBadGateway
+	}
+	message := strings.TrimSpace(candidate.Message)
+	if message == "" {
+		message = "Mistral upstream application error"
+	}
+	if category := strings.TrimSpace(candidate.Category); category != "" {
+		message += " (" + category + ")"
+	}
+	return &mistralError{code: code, body: truncateBody([]byte(message), 512)}
+}
+
+func mistralBodyError(body []byte) *mistralError {
+	for _, line := range bytes.Split(body, []byte("\n")) {
+		if err := mistralEventError(line); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func openAIResponseHasContent(body []byte) bool {
+	var response struct {
+		Choices []struct {
+			Message struct {
+				Content string `json:"content"`
+			} `json:"message"`
+		} `json:"choices"`
+	}
+	if json.Unmarshal(body, &response) != nil {
+		return false
+	}
+	for _, choice := range response.Choices {
+		if choice.Message.Content != "" {
+			return true
+		}
+	}
+	return false
 }
 
 // expectSSE 校验响应是否为 text/event-stream。
